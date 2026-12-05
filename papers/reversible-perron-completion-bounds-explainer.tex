@@ -1,0 +1,134 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem*{namedthm*}{\thmlabel}
+\newcommand{\thmlabel}{}
+\newenvironment{numbered}[1]{\renewcommand{\thmlabel}{#1}\begin{namedthm*}}{\end{namedthm*}}
+\theoremstyle{remark}
+\newtheorem*{namedrem*}{\remlabel}
+\newcommand{\remlabel}{}
+\newenvironment{numberedremark}[1]{\renewcommand{\remlabel}{#1}\begin{namedrem*}}{\end{namedrem*}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\belowcaptionskip}{4pt}
+
+\setcounter{secnumdepth}{0}
+
+
+\hypersetup{pdftitle={What a measured block tells us about a hidden network}, pdfauthor={Yale Thomas}}
+\title{What a measured block tells us about a hidden network}
+\author{Yale Thomas}
+\date{}
+\begin{document}
+\maketitle
+
+This is a companion to \emph{\href{https://github.com/y4le/math-reversible-perron-completion-bounds/blob/main/papers/reversible-perron-completion-bounds.pdf}{Perron roots of reversible Markov completions}}.
+
+\par\medskip\begingroup
+\setlength{\fboxsep}{7pt}\setlength{\fboxrule}{0.5pt}%
+\noindent\fcolorbox{black!35}{black!4}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small\setlength{\parskip}{4pt}
+\textbf{Author and AI disclosure.} Yale Thomas is an amateur, not a trained mathematician. This work was developed with heavy AI assistance from the Gemini, Claude and Codex model families, covering conjectures, proofs, Lean 4 checks, calculations, review and writing. It has not been peer-reviewed by human mathematicians. The author is responsible for the results and text.
+\end{minipage}}\endgroup\par\medskip
+
+\section{A network with missing states}
+
+A transition table describes the chance of moving from each state to any other in one step. A stationary mix is a distribution of mass that stays fixed under those moves. The table is reversible for that mix when the flow in each direction between two states is the same. For example, a state holding twice the mass can send the same flow back with half the transition probability.
+
+Some states are marked. Their masses and the flows among them are measured. Each marked state has a multiplier above one, and every hidden state has multiplier one. Repeating the weighted transitions has a largest growth factor, called the \emph{Perron root}. The paper finds its exact range over all reversible networks with the measured data, allowing the hidden states and their connections to vary.
+
+For each mark, the mass and measured flows determine how much flow goes to hidden states. The total hidden mass then determines how much flow stays among those states. The two endpoint networks use the same totals and arrange the hidden flow differently.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  vertex/.style={circle,draw,thick,minimum size=8mm,inner sep=0pt},
+  markedstate/.style={vertex,fill=black!14},
+  flowtext/.style={font=\footnotesize,inner sep=1pt,fill=white}]
+  \begin{scope}
+    \fill[black!6,rounded corners] (-.58,-.58) rectangle (3.08,.58);
+    \node[font=\footnotesize,above] at (1.25,.61) {measured block};
+    \node[markedstate] (p) at (0,0) {$P_1$};
+    \node[markedstate] (q) at (2.5,0) {$P_2$};
+    \node[vertex] (r) at (1.25,-1.85) {$C$};
+    \draw[thick] (p) -- node[flowtext] {$F_{12}$} (q);
+    \draw[thick] (p) -- node[flowtext,pos=.54] {$u_1$} (r);
+    \draw[thick] (q) -- node[flowtext,pos=.54] {$u_2$} (r);
+    \draw[thick] (r) to[out=236,in=304,looseness=5]
+      node[flowtext,below=1pt] {$e$} (r);
+    \node[font=\footnotesize] at (1.25,-3.35) {quotient $Q$};
+  \end{scope}
+  \begin{scope}[xshift=6.7cm]
+    \fill[black!6,rounded corners] (-.58,-.58) rectangle (3.08,.58);
+    \node[font=\footnotesize,above] at (1.25,.61) {measured block};
+    \node[markedstate] (p) at (0,0) {$P_1$};
+    \node[markedstate] (q) at (2.5,0) {$P_2$};
+    \node[vertex] (a) at (0,-1.85) {};
+    \node[vertex] (b) at (2.5,-1.85) {};
+    \node[vertex,font=\footnotesize] (h) at (4.0,-1.85) {hold};
+    \draw[thick] (p) -- node[flowtext] {$F_{12}$} (q);
+    \draw[thick] (p) -- node[flowtext] {$u_1$} (a);
+    \draw[thick] (q) -- node[flowtext] {$u_2$} (b);
+    \draw[thick] (h) to[out=236,in=304,looseness=5]
+      node[flowtext,below=1pt] {$e$} (h);
+    \node[font=\footnotesize] at (1.7,-3.35) {upper construction $H$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Both constructions keep the gray measured block. The quotient puts all hidden mass in one cell. The upper construction gives each mark a private returning neighbor and lets any leftover hidden mass stay put.}
+\end{figure}
+
+\newpage
+\section{The endpoints and every value between them}
+
+The lower endpoint is the growth factor of the table formed by treating all hidden states as a single group. A calculation on this smaller table uses the same value at each hidden state. The full table allows those values to vary, so its best value can only be higher.
+
+The upper construction gives each mark a neighbor that returns to that mark with certainty. It assigns the rest of the hidden mass to a state that stays put. The proof bounds the contribution from each hidden connection by a square. The upper construction makes those squares vanish at its best vector and reaches the bound.
+
+The lower construction can be spread over the same states as the upper one. This keeps all state masses fixed. Mixing the two flow tables then moves the growth factor continuously from one endpoint to the other. If there are $k$ marks, at most $2k+1$ states are needed to attain any value in the interval.
+
+\section{When all states must communicate}
+
+When hidden states have positive total mass and the grouped table is connected, every value strictly below the upper endpoint and at or above the lower endpoint is possible in a connected network. The upper endpoint remains the supremum. When some flow stays among hidden states, no connected table attains that endpoint. Without such flow, a connected table attains it exactly when the components of the upper construction all have the same growth factor. One private neighbor from each component can then be identified with the others to connect the network.
+
+If the underlying graph is prescribed, the interval still bounds the answer. Reaching its endpoints may require connections the graph does not allow.
+
+\newpage
+\section{Two markings of the same ring}
+
+In a six-state ring, each state stays put half the time and moves to each neighbor a quarter of the time. Mark two nonadjacent states and give each a multiplier of two. The measured masses and flows agree whether the marks are opposite or two steps apart. Opposite marks attain the lower endpoint, about $1.390$. Marks two steps apart give about $1.427$. At these measurements the upper endpoint is about $1.618$. Connected networks come arbitrarily close to it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1cm,y=1cm]
+  \node[anchor=east,align=right] at (1.55,1.14) {all reversible};
+  \node[anchor=east,align=right] at (1.55,0) {connected only};
+  \draw[gray!55,dashed] (3.42617,0) -- (3.42617,1.14);
+  \foreach \y in {0,1.14} {
+    \draw[line width=3pt,gray!42] (2.13358,\y) -- (10.10119,\y);
+    \fill (2.13358,\y) circle (2.5pt);
+    \fill (3.42617,\y) circle (2.5pt);
+  }
+  \fill (10.10119,1.14) circle (2.5pt);
+  \draw[fill=white,thick] (10.10119,0) circle (2.5pt);
+  \node[above=4pt,align=center] at (2.13358,1.14) {$1.390$\\opposite marks};
+  \node[below=4pt,align=center] at (3.42617,0) {$1.427$\\two steps apart};
+  \node[above=4pt,align=center] at (10.10119,1.14) {$1.618$\\upper endpoint};
+\end{tikzpicture}
+\caption{The left and middle dots mark the two placements on the ring. The right endpoint is filled when all reversible networks are allowed and open when the network must be connected. The horizontal scales are the same.}
+\end{figure}
+
+\section{What was checked}
+
+Lean 4 checks the interval for the Rayleigh maximum and the bound on the number of states. It also checks special cases and the examples for two marks. The paper identifies that maximum with the Perron root and proves the connected endpoint criterion and the optimization results for partial measurements. The verifier checks the examples in exact and high-precision arithmetic.
+
+\end{document}
